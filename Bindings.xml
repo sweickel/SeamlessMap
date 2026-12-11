@@ -1,0 +1,5 @@
+<Bindings>
+	<Binding name="SEAMLESSMAP_TOGGLE" header="SEAMLESSMAP" category="ADDONS">
+		SeamlessMap_Toggle()
+	</Binding>
+</Bindings>

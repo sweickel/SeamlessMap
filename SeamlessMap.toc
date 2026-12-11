@@ -1,0 +1,16 @@
+## Interface: 16001
+## Title: Seamless Map
+## Notes: One draggable, zoomable map per continent with every zone stitched in. /smap
+## Version: 1.16.0
+## SavedVariables: SeamlessMapDB
+## OptionalDeps: Questie, GatherMate2, ForeverDungeonJournal
+## IconTexture: Interface\Icons\INV_Misc_Map_01
+## AddonCompartmentFunc: SeamlessMap_Toggle
+
+Overlays.lua
+Masks.lua
+Bake.lua
+Dungeons.lua
+SeamlessMap.lua
+Integrations.lua
+QuestLog.lua

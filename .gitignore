@@ -1,0 +1,4 @@
+# build previews and parked overlay art: not part of the addon
+_tools/*.jpg
+_tools/Lines_off/
+*.zip
