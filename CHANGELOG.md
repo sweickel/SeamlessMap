@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.17.1 – 2026-12-17
+
+- Hovering a group member on the map shows their name in their class colour, and "(dead)" if they are dead. Hovering your own arrow shows your name, and hovering a ping shows who sent it, the kind of ping, where it is and how long ago. Several under the cursor at once are listed together.
+
 ## 1.17.0 – 2026-12-17
 
 - Group pings: Alt-click the map to ping a spot for your party or raid. Hold Alt and drag to pick Attack, Warning, On my way or Assist instead. Group members who run Seamless Map see the ping on their map with your name, at the map's edge when it is out of view (click the edge marker to go there), and on their minimap. The ping also comes with a sound and a chat line. Pings last 15 seconds. Alt-right-click clears them from your map.

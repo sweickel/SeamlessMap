@@ -257,6 +257,7 @@ local function LayoutMap(now)
 						f.label:SetTextColor(ClassColor(p.class))
 					end
 					Animate(f, p, now)
+					f.p, f.smx, f.smy = p, x, y
 					f:ClearAllPoints()
 					f:SetPoint("CENTER", layer, "TOPLEFT", x, -y)
 					f:Show()
@@ -600,6 +601,25 @@ function ns.PingMouseDown(button)
 end
 
 function ns.LayoutPings() if #active > 0 then LayoutMap(GetTime()) end end
+
+-- For the map's hover tooltip: the pings under the cursor, and their lines
+function ns.PingsAt(mx, my)
+	local out
+	for _, f in ipairs(mapPool) do
+		if f:IsShown() and f.p and f.smx and (f.smx - mx) ^ 2 + (f.smy - my) ^ 2 <= 12 * 12 then
+			out = out or {}
+			out[#out + 1] = f.p
+		end
+	end
+	return out
+end
+
+function ns.AddPingLines(tip, p)
+	local k = KINDS[p.kind]
+	local r, g, b = ClassColor(p.class)
+	tip:AddDoubleLine(p.who, k.name, r, g, b, k.color[1], k.color[2], k.color[3])
+	tip:AddLine(Where(p.key, p.x, p.y) .. ("  |cff999999%ds ago|r"):format(floor(GetTime() - p.t0)), 0.85, 0.85, 0.85)
+end
 
 function ns.PingsChanged()
 	if not Opt("showPings") then wipe(active) end

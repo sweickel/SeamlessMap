@@ -749,6 +749,7 @@ local function PlacePin(region, u, v)
 	local x, y = px + u * cur.W * z, py + v * cur.H * z
 	local vw, vh = viewport:GetSize()
 	if x < -20 or y < -20 or x > vw + 20 or y > vh + 20 then region:Hide() return end
+	region.smx, region.smy = x, y -- where it is in the viewport, for hovering
 	region:ClearAllPoints()
 	region:SetPoint("CENTER", pins, "TOPLEFT", x, -y)
 	region:Show()
@@ -835,6 +836,7 @@ function UpdatePins()
 			if upos then
 				n = n + 1
 				local pin = GetGroupPin(n)
+				pin.unit = unit
 				local _, class = UnitClass(unit)
 				local c = class and RAID_CLASS_COLORS[class]
 				if c then pin:SetVertexColor(c.r, c.g, c.b) else pin:SetVertexColor(1, 1, 1) end
@@ -843,6 +845,52 @@ function UpdatePins()
 		end
 	end
 	for i = n + 1, #groupPins do groupPins[i]:Hide() end
+end
+
+-- Hovering you, a group member or a ping shows who it is. Several under the
+-- cursor at once are listed together.
+local hoverKey
+local function UpdateHoverTip()
+	local units, pingList
+	if cur and not overlay and not dragging and viewport:IsMouseOver() then
+		local mx, my = CursorInViewport()
+		local function near(r, rad)
+			return r:IsShown() and r.smx and (r.smx - mx) ^ 2 + (r.smy - my) ^ 2 <= rad * rad
+		end
+		if near(arrow, 10) then units = { "player" } end
+		for _, t in ipairs(groupPins) do
+			if t.unit and near(t, 9) then
+				units = units or {}
+				units[#units + 1] = t.unit
+			end
+		end
+		pingList = ns.PingsAt and ns.PingsAt(mx, my)
+	end
+	local key
+	if units or pingList then
+		local parts = {}
+		for _, u in ipairs(units or {}) do parts[#parts + 1] = u end
+		for _, p in ipairs(pingList or {}) do parts[#parts + 1] = tostring(p) end
+		key = table.concat(parts, ",")
+	end
+	if key == hoverKey then return end
+	hoverKey = key
+	if not key then
+		if GameTooltip:GetOwner() == viewport then GameTooltip:Hide() end
+		return
+	end
+	GameTooltip:SetOwner(viewport, "ANCHOR_CURSOR")
+	for _, u in ipairs(units or {}) do
+		local name = UnitName(u)
+		if name then
+			local _, class = UnitClass(u)
+			local c = class and RAID_CLASS_COLORS[class]
+			local dead = UnitIsDeadOrGhost(u) and "  |cff999999(dead)|r" or ""
+			GameTooltip:AddLine(name .. dead, c and c.r or 1, c and c.g or 1, c and c.b or 1)
+		end
+	end
+	for _, p in ipairs(pingList or {}) do ns.AddPingLines(GameTooltip, p) end
+	GameTooltip:Show()
 end
 
 local function UpdateFooter()
@@ -1009,6 +1057,7 @@ Map:SetScript("OnUpdate", function(_, elapsed)
 		UpdatePins()
 	end
 	UpdateFooter()
+	UpdateHoverTip()
 end)
 
 Map:SetScript("OnShow", function()
@@ -1067,6 +1116,7 @@ local function SetOverlay(on)
 end
 
 Map:SetScript("OnHide", function()
+	hoverKey = nil
 	if overlay then
 		SetOverlay(false)
 		local root = cur and not cur.parent and Home(cur.id)
