@@ -797,6 +797,7 @@ function ns.OnApply()
 	LayoutMarkers()
 	LayoutBQ()
 	LayoutGY()
+	if ns.LayoutPings then ns.LayoutPings() end
 end
 
 local ticker, sinceGM, sinceBQ, sinceGY = 0, 0, 0, 0
@@ -911,6 +912,12 @@ function ns.Slash(cmd)
 		BuildGY(); LayoutGY()
 		return true
 	end
+	if cmd == "pings" or cmd == "ping" then
+		DB.showPings = DB.showPings == false
+		ns.Print("group pings " .. (DB.showPings and "on (Alt-click the map to ping)." or "off."))
+		if ns.PingsChanged then ns.PingsChanged() end
+		return true
+	end
 end
 
 ---------------------------------------------------------------------------
@@ -980,6 +987,17 @@ local function BuildOptions()
 	Check("Follow my character", "Keeps the map centred on you while you move.",
 		function() return DB.follow and true or false end,
 		function(on) ns.SetFollow(on) end)
+	local function PingCheck(key, label, tip)
+		Check(label, tip, function() return DB[key] ~= false end,
+			function(on) DB[key] = on; if ns.PingsChanged then ns.PingsChanged() end end)
+	end
+	PingCheck("showPings", "Group pings",
+		"Alt-click the map to ping your party or raid; hold Alt and drag to pick Attack, Warning, On my way or Assist.  (/smap pings)")
+	PingCheck("pingMinimap", "Show pings on the minimap", "Pings on your continent also appear on the minimap, or at its edge.")
+	PingCheck("pingSound", "Play a sound for pings", "")
+	PingCheck("pingChat", "Write pings in chat", "Who pinged, what kind, and where.")
+	PingCheck("pingLeaders", "In raids, only show pings from the leader and assistants",
+		"Untick to see pings from everyone in the raid.")
 	y = y - 10
 	Button("Open or close the map", "/smap", function() if SeamlessMap_Toggle then SeamlessMap_Toggle() end end)
 	Button("Open the original map", "/smap blizz", function() ns.OpenBlizzardMap() end)

@@ -114,7 +114,7 @@ footerLeft:SetPoint("BOTTOMLEFT", 10, 7)
 footerLeft:SetJustifyH("LEFT")
 local footerRight = Map:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
 footerRight:SetPoint("BOTTOMRIGHT", -24, 7)
-footerRight:SetText("Wheel: zoom   Drag: pan   Right-click: zoom out")
+footerRight:SetText("Wheel: zoom   Drag: pan   Right-click: zoom out   Alt-click: ping")
 
 -- Resize grip
 local grip = CreateFrame("Button", nil, Map)
@@ -662,8 +662,35 @@ local function SetRoot(rootID)
 	Apply()
 end
 
+-- Leave a city or dungeon map. From a city, land on the zone it sits in,
+-- zoomed in on that zone, rather than wherever the bigger map was left.
+local function LeaveDetail()
+	local from = cur
+	SetRoot(Home(cur.parent))
+	if not from or from.virtual or cur == from then return end
+	for _, c in ipairs(cur.cities) do
+		if c.id == from.id then
+			local u, v = (c.minX + c.maxX) / 2, (c.minY + c.maxY) / 2
+			local best
+			for _, zn in ipairs(cur.zones) do
+				if u >= zn.minX and u <= zn.maxX and v >= zn.minY and v <= zn.maxY
+					and (not best or zn.area < best.area) then best = zn end
+			end
+			local view = View()
+			if best then
+				view.z = max(FitZoom(), min(MaxZoom(), FitZoom() * 0.8 / max(best.maxX - best.minX, best.maxY - best.minY)))
+				CenterOn((best.minX + best.maxX) / 2, (best.minY + best.maxY) / 2)
+			else
+				view.z = max(FitZoom(), min(MaxZoom(), FitZoom() * 0.3 / max(c.maxX - c.minX, c.maxY - c.minY)))
+				CenterOn(u, v)
+			end
+			return
+		end
+	end
+end
+
 contBtn:SetScript("OnClick", function()
-	if cur and cur.parent then SetRoot(Home(cur.parent)) return end
+	if cur and cur.parent then LeaveDetail() return end
 	local list = RootList()
 	local idx = 1
 	for i, id in ipairs(list) do if cur and id == cur.id then idx = i end end
@@ -887,13 +914,14 @@ viewport:SetScript("OnMouseWheel", function(_, delta)
 end)
 
 viewport:SetScript("OnMouseDown", function(_, button)
+	if ns.PingMouseDown and ns.PingMouseDown(button) then return end -- Alt-click: ping (Pings.lua)
 	if button == "LeftButton" and cur then
 		local mx, my = CursorInViewport()
 		local view = View()
 		dragging = { mx = mx, my = my, cu = view.cu, cv = view.cv, moved = false }
 	elseif button == "RightButton" and cur then
 		if cur.parent then
-			SetRoot(Home(cur.parent)) -- leave the city / dungeon map
+			LeaveDetail() -- leave the city / dungeon map
 		else
 			View().z = FitZoom()
 			Apply()
@@ -1127,7 +1155,7 @@ SlashCmdList.SEAMLESSMAP = function(msg)
 	elseif ns.Slash and ns.Slash(cmd, arg) then
 		-- handled by Integrations.lua (config, blizz)
 	elseif cmd == "help" then
-		Print("/smap - open or close the map   /smap blizz - the original map   /smap graves - show or hide graveyards   /smap config - options   /smap reset - reset the window")
+		Print("/smap - open or close the map   /smap blizz - the original map   /smap graves - show or hide graveyards   /smap pings - show or hide group pings   /smap config - options   /smap reset - reset the window")
 	else
 		SeamlessMap_Toggle()
 	end

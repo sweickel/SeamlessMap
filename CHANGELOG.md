@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.17.0 – 2026-12-17
+
+- Group pings: Alt-click the map to ping a spot for your party or raid. Hold Alt and drag to pick Attack, Warning, On my way or Assist instead. Group members who run Seamless Map see the ping on their map with your name, at the map's edge when it is out of view (click the edge marker to go there), and on their minimap. The ping also comes with a sound and a chat line. Pings last 15 seconds. Alt-right-click clears them from your map.
+- In raids, only the leader's and assistants' pings are shown by default.
+- New options: group pings, pings on the minimap, ping sound, pings in chat, and raid leaders only. `/smap pings` switches pings on or off.
+- Leaving a city map (right-click or "< Back") now lands on the zone the city is in, zoomed in, instead of wherever the bigger map was left.
+
 ## 1.16.0 – 2026-12-10
 
 - Options panel in the game's AddOns options (or `/smap config`): checkboxes for graveyards / spirit healers and for following your character, and buttons to open the map, open the original map and reset the window.
